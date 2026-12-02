@@ -1,10 +1,20 @@
-
-function ChatMessage() {
+function ChatMessage({ messages }) {
   return (
-    <div  className="chat-message">
-        <p>Hi, How can i help you today?</p>
+    <div className="chat-container">
+      {messages.map((message, index) => (
+        <div
+          key={index}
+          className={
+            message.role === "user"
+              ? "chat-message user-message"
+              : "chat-message"
+          }
+        >
+          <p>{message.content}</p>
+        </div>
+      ))}
     </div>
-  )
+  );
 }
 
-export default ChatMessage
+export default ChatMessage;

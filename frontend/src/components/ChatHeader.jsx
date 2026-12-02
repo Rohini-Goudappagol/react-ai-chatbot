@@ -1,4 +1,4 @@
-function ChatHeader() {
+function ChatHeader({onClearChat}) {
   return (
     <header className="chat-header">
       <div className="header-left">
@@ -10,7 +10,7 @@ function ChatHeader() {
         </div>
       </div>
 
-      <button className="clear-button">
+      <button className="clear-button" onClick={onClearChat}>
         Clear Chat
       </button>
     </header>
