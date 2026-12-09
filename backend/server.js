@@ -1,5 +1,12 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
+const { GoogleGenAI } = require("@google/genai");
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+});
 
 const app = express();
 
@@ -16,10 +23,19 @@ app.get("/about", (req, res) =>{
     res.send("This is about page endpoint!")
 })
 
-app.post("/api/chat",(req,res) => {
-    const userMessage = req.body.message;
-
-    res.send(`You sent : ${userMessage}`)
+app.post("/api/chat", async(req,res) => {
+    try{
+        const userMessage = req.body.message;
+    const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: userMessage,
+});
+    res.send(response.text);
+    }
+    catch(error){
+        console.error("Gemini API error:", error);
+        res.status(500).send("Something went wrong. Please try again.");
+    }
 })
 
 app.listen(PORT, ()=>{

@@ -1,4 +1,4 @@
-function ChatMessage({ messages }) {
+function ChatMessage({ messages, isLoading }) {
   return (
     <div className="chat-container">
       {messages.map((message, index) => (
@@ -13,6 +13,12 @@ function ChatMessage({ messages }) {
           <p>{message.content}</p>
         </div>
       ))}
+
+      {isLoading && (
+        <div className="chat-message">
+          <p>AI is typing...</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,38 +1,52 @@
 import ChatHeader from "./components/ChatHeader";
 import ChatInput from "./components/ChatInput";
 import ChatMessage from "./components/ChatMessage";
-import './App.css';
+import "./App.css";
 import { useState } from "react";
 import { sendMessage } from "./services/chatService";
 
 function App() {
-  const[messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSendMessage = async (text) => {
-  const newMessage = {
-    role: "user",
-    content: text,
-  };
-  const reply = await sendMessage(text);
+    try {
+      const newMessage = {
+        role: "user",
+        content: text,
+      };
 
-  const assistantMessage = {
-  role: "assistant",
-  content: reply,
+      setMessages((prevMessages) => [...prevMessages, newMessage]);
+      setIsLoading(true);
+
+      const reply = await sendMessage(text);
+      setIsLoading(false);
+
+      const assistantMessage = {
+        role: "assistant",
+        content: reply,
+      };
+      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+    } catch (error) {
+      setIsLoading(false);
+      console.error("Chat error:", error);
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        {
+          role: "assistant",
+          content: "Something went wrong. Please try again.",
+        },
+      ]);
+    }
   };
-  setMessages((prevMessages) => [
-    ...prevMessages,
-    newMessage,
-    assistantMessage
-  ]);
-};
   const handleClear = () => {
     setMessages([]);
-  }
+  };
   return (
     <div className="app-container">
-      <ChatHeader onClearChat={handleClear}/>
-      <ChatMessage messages={messages}/>
-      <ChatInput onSendMessage={handleSendMessage}/>
+      <ChatHeader onClearChat={handleClear} />
+      <ChatMessage messages={messages} isLoading={isLoading} />
+      <ChatInput onSendMessage={handleSendMessage} />
     </div>
   );
 }
