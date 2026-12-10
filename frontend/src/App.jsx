@@ -15,11 +15,12 @@ function App() {
         role: "user",
         content: text,
       };
+      const updatedMessages = [...messages, newMessage];
 
       setMessages((prevMessages) => [...prevMessages, newMessage]);
       setIsLoading(true);
 
-      const reply = await sendMessage(text);
+      const reply = await sendMessage(updatedMessages);
       setIsLoading(false);
 
       const assistantMessage = {

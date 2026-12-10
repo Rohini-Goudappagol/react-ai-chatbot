@@ -19,25 +19,28 @@ app.get("/", (req, res) => {
   res.send("Hello from Express!");
 });
 
-app.get("/about", (req, res) =>{
-    res.send("This is about page endpoint!")
-})
-
-app.post("/api/chat", async(req,res) => {
-    try{
-        const userMessage = req.body.message;
-    const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash-lite",
-    contents: userMessage,
+app.get("/about", (req, res) => {
+  res.send("This is about page endpoint!");
 });
-    res.send(response.text);
-    }
-    catch(error){
-        console.error("Gemini API error:", error);
-        res.status(500).send("Something went wrong. Please try again.");
-    }
-})
 
-app.listen(PORT, ()=>{
-    console.log(`server is running in a Port ${PORT}`)
-})
+app.post("/api/chat", async (req, res) => {
+  try {
+    const messages = req.body.messages.slice(-10);
+    const geminiMessages = messages.map((message) => ({
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content }],
+    }));
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash-lite",
+      contents: geminiMessages,
+    });
+    res.send(response.text);
+  } catch (error) {
+    console.error("Gemini API error:", error);
+    res.status(500).send("Something went wrong. Please try again.");
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`server is running in a Port ${PORT}`);
+});
