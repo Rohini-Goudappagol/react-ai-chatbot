@@ -1,7 +1,15 @@
 function ChatMessage({ messages, isLoading }) {
+
+  const lastMessage = messages[messages.length - 1];
+
+const isAssistantTyping = isLoading && lastMessage?.content === "";
+
   return (
     <div className="chat-container">
-      {messages.map((message, index) => (
+
+      {messages
+      .filter((message)=>message.role === 'user' || message.content !== "")
+      .map((message, index) => (
         <div
           key={index}
           className={
@@ -14,7 +22,7 @@ function ChatMessage({ messages, isLoading }) {
         </div>
       ))}
 
-      {isLoading && (
+      {isAssistantTyping && (
         <div className="chat-message">
           <p>AI is typing...</p>
         </div>

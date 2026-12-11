@@ -20,14 +20,23 @@ function App() {
       setMessages((prevMessages) => [...prevMessages, newMessage]);
       setIsLoading(true);
 
-      const reply = await sendMessage(updatedMessages);
-      setIsLoading(false);
-
+      //const reply = await sendMessage(updatedMessages);
       const assistantMessage = {
         role: "assistant",
-        content: reply,
+        content: "",
       };
+
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+      await sendMessage(updatedMessages, (chunk) => {
+        setMessages((prevMessages) =>
+          prevMessages.map((message, index) =>
+            index === prevMessages.length - 1
+              ? { ...message, content: message.content + chunk }
+              : message,
+          ),
+        );
+      });
+      setIsLoading(false);
     } catch (error) {
       setIsLoading(false);
       console.error("Chat error:", error);
@@ -47,7 +56,7 @@ function App() {
     <div className="app-container">
       <ChatHeader onClearChat={handleClear} />
       <ChatMessage messages={messages} isLoading={isLoading} />
-      <ChatInput onSendMessage={handleSendMessage} />
+      <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
     </div>
   );
 }

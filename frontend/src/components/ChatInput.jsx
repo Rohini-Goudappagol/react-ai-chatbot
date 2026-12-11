@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ChatInput({ onSendMessage }) {
+function ChatInput({ onSendMessage , isLoading}) {
   const [text, setText] = useState("");
   return (
     <div className="chat-input">
@@ -11,6 +11,11 @@ function ChatInput({ onSendMessage }) {
         onChange={(e) => setText(e.target.value)}
       />
       {text.trim() && <button
+       disabled={isLoading}
+        style={{
+    opacity: isLoading ? 0.5 : 1,
+    cursor: isLoading ? "not-allowed" : "pointer",
+  }}
         onClick={() => {
           onSendMessage(text);
           setText("");
